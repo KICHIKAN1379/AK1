@@ -10,6 +10,7 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.net.Uri
 import com.kichikan.ak1.data.AppRepository
+import com.kichikan.ak1.data.BackupSettingsPolicy
 import com.kichikan.ak1.domain.calendar.JalaliCalendar
 import com.kichikan.ak1.domain.model.HistoryType
 import com.kichikan.ak1.domain.service.RingReport
@@ -233,7 +234,6 @@ object ReportExport {
         val puzzle = mutableMapOf<String, ByteArray>()
         val assets = mutableMapOf<String, ByteArray>()
         val ringImages = mutableMapOf<String, ByteArray>()
-        var background: ByteArray? = null
         val opened = context.contentResolver.openInputStream(uri)?.use { input ->
             ZipInputStream(input).use { zip ->
                 var e = zip.nextEntry
@@ -248,7 +248,6 @@ object ReportExport {
                         }
                         e.name == "ring/profile_image" -> ringImages["ring_profile_image"] = zip.readBytes()
                         e.name == "ring/home_banner" -> ringImages["ring_home_banner"] = zip.readBytes()
-                        e.name == "background/custom.jpg" -> background = zip.readBytes()
                     }
                     zip.closeEntry()
                     e = zip.nextEntry
@@ -258,11 +257,7 @@ object ReportExport {
         } ?: false
         if (!opened) return false
         val data = backup
-        if (data == null && assets.isEmpty() && puzzle.isEmpty() && ringImages.isEmpty() && background == null) return false
-        background?.let { bytes ->
-            File(context.filesDir, "background").apply { mkdirs() }.let { File(it, "custom.jpg").writeBytes(bytes) }
-            com.kichikan.ak1.ui.theme.AppBackground.reload()
-        }
+        if (data == null && assets.isEmpty() && puzzle.isEmpty() && ringImages.isEmpty()) return false
         // Pictures come back into this phone's folder; the saved paths are rewritten to match.
         val assetDir = File(context.filesDir, "custom_assets").apply { mkdirs() }
         assets.forEach { (name, bytes) ->
@@ -287,10 +282,11 @@ object ReportExport {
 
     private fun restoreSettings(context: Context, raw: String) {
         val arr = JSONArray(raw)
-        val ed = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear()
+        val ed = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
         for (i in 0 until arr.length()) {
             val o = arr.getJSONObject(i)
             val k = o.getString("k")
+            if (!BackupSettingsPolicy.shouldRestore(k)) continue
             when (o.getString("t")) {
                 "b" -> ed.putBoolean(k, o.getBoolean("v"))
                 "i" -> ed.putInt(k, o.getInt("v"))
