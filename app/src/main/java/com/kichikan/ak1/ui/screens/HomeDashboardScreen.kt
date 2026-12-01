@@ -151,6 +151,9 @@ private fun HomeIdentityHero(
     ringName: String, day: Int, month: String, year: Int,
     photo: androidx.compose.ui.graphics.ImageBitmap?, banner: androidx.compose.ui.graphics.ImageBitmap?
 ) {
+    // Resolve composable theme tokens before entering the non-composable draw scope.
+    val accentPrimary = AK1ColorTokens.accentPrimary
+    val accentSecondary = AK1ColorTokens.accentSecondary
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(AK1Shapes.hero))) {
         if (banner != null) {
             Image(bitmap = banner, contentDescription = null, modifier = Modifier.matchParentSize(),
@@ -164,10 +167,10 @@ private fun HomeIdentityHero(
         Box(
             Modifier.size(58.dp).drawBehind {
                 drawCircle(
-                    brush = Brush.sweepGradient(listOf(AK1ColorTokens.accentPrimary, AK1ColorTokens.accentSecondary, AK1ColorTokens.accentPrimary)),
+                    brush = Brush.sweepGradient(listOf(accentPrimary, accentSecondary, accentPrimary)),
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5.dp.toPx())
                 )
-                drawCircle(color = AK1ColorTokens.accentPrimary.copy(alpha = 0.12f), radius = size.minDimension * 0.62f)
+                drawCircle(color = accentPrimary.copy(alpha = 0.12f), radius = size.minDimension * 0.62f)
             },
             contentAlignment = Alignment.Center
         ) {
