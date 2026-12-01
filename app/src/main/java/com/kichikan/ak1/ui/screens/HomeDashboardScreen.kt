@@ -44,11 +44,13 @@ import com.kichikan.ak1.ui.AvatarRender
 import com.kichikan.ak1.ui.MemberAvatar
 import com.kichikan.ak1.ui.RingReportDialog
 import com.kichikan.ak1.ui.theme.AppIcon
-import com.kichikan.ak1.ui.theme.CardSurfaceFill
 import com.kichikan.ak1.ui.theme.Card as AkCard
 import com.kichikan.ak1.ui.theme.GlassIcon
 import com.kichikan.ak1.ui.theme.GlassKind
 import com.kichikan.ak1.ui.theme.Motion
+import com.kichikan.ak1.ui.theme.AK1ColorTokens
+import com.kichikan.ak1.ui.theme.AK1Spacing
+import com.kichikan.ak1.ui.theme.AK1Shapes
 import com.kichikan.ak1.ui.theme.Neon
 import androidx.compose.runtime.setValue
 import java.time.Instant
@@ -81,8 +83,8 @@ internal fun HomeDashboardScreen(
     val quickShortcuts = HomeShortcutCatalog.all.filter { HomeShortcutCatalog.isEnabled(prefs, it) }
 
     Column(
-        Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 7.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp)
+        Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = AK1Spacing.x4, vertical = AK1Spacing.x2),
+        verticalArrangement = Arrangement.spacedBy(AK1Spacing.x3)
     ) {
         HomeIdentityHero(
             ringName = data.ring?.ringName ?: "حلقه من",
@@ -93,7 +95,7 @@ internal fun HomeDashboardScreen(
             banner = ringBanner
         )
         if (!quote.isNullOrBlank()) {
-            AkCard(Modifier.fillMaxWidth(), accent = Neon.Magenta) {
+            AkCard(Modifier.fillMaxWidth(), accent = AK1ColorTokens.accentSecondary) {
                 Text(
                     "«$quote»",
                     Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 7.dp),
@@ -118,9 +120,9 @@ internal fun HomeDashboardScreen(
                             shortcut.title,
                             shortcut.icon,
                             when (shortcut.section) {
-                                ShortcutSection.GENERAL -> Neon.Magenta
-                                ShortcutSection.PROGRESS -> Neon.Cyan
-                                ShortcutSection.REFINERY -> Neon.Gold
+                                ShortcutSection.GENERAL -> AK1ColorTokens.accentPrimary
+                                ShortcutSection.PROGRESS -> AK1ColorTokens.accentSecondary
+                                ShortcutSection.REFINERY -> AK1ColorTokens.accentReward
                             },
                             {
                                 when {
@@ -149,44 +151,47 @@ private fun HomeIdentityHero(
     ringName: String, day: Int, month: String, year: Int,
     photo: androidx.compose.ui.graphics.ImageBitmap?, banner: androidx.compose.ui.graphics.ImageBitmap?
 ) {
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))) {
+    // Resolve composable theme tokens before entering the non-composable draw scope.
+    val accentPrimary = AK1ColorTokens.accentPrimary
+    val accentSecondary = AK1ColorTokens.accentSecondary
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(AK1Shapes.hero))) {
         if (banner != null) {
             Image(bitmap = banner, contentDescription = null, modifier = Modifier.matchParentSize(),
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop, alpha = 0.24f)
         } else {
             Box(Modifier.matchParentSize().background(Brush.linearGradient(listOf(
-                Color(0xFF102E59), Color(0xFF241052), Color(0xFF101A3C)
+                AK1ColorTokens.surfaceHero, AK1ColorTokens.surface, AK1ColorTokens.surfaceRaised
             ))))
         }
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.size(58.dp).drawBehind {
                 drawCircle(
-                    brush = Brush.sweepGradient(listOf(Neon.Cyan, Neon.Violet, Neon.Magenta, Neon.Cyan)),
+                    brush = Brush.sweepGradient(listOf(accentPrimary, accentSecondary, accentPrimary)),
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5.dp.toPx())
                 )
-                drawCircle(color = Neon.Cyan.copy(alpha = 0.12f), radius = size.minDimension * 0.62f)
+                drawCircle(color = accentPrimary.copy(alpha = 0.12f), radius = size.minDimension * 0.62f)
             },
             contentAlignment = Alignment.Center
         ) {
-            Surface(Modifier.size(48.dp), shape = CircleShape, color = Neon.Navy) {
+            Surface(Modifier.size(48.dp), shape = CircleShape, color = AK1ColorTokens.surfaceRaised) {
                 if (photo != null) Image(photo, contentDescription = "نشان حلقه", modifier = Modifier.fillMaxSize())
                 else Box(contentAlignment = Alignment.Center) {
-                    Text("AK1", color = Neon.Cyan, fontWeight = FontWeight.ExtraBold)
+                    Text("AK1", color = AK1ColorTokens.accentPrimary, fontWeight = FontWeight.ExtraBold)
                 }
             }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("حلقه تربیتی", color = Neon.Cyan, style = MaterialTheme.typography.labelSmall)
+            Text("حلقه تربیتی", color = AK1ColorTokens.accentPrimary, style = MaterialTheme.typography.labelSmall)
             Text(ringName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Surface(shape = RoundedCornerShape(16.dp), color = Neon.Cyan.copy(alpha = 0.10f),
-            border = BorderStroke(1.dp, Neon.Cyan.copy(alpha = 0.34f))) {
+        Surface(shape = RoundedCornerShape(16.dp), color = AK1ColorTokens.accentPrimary.copy(alpha = 0.10f),
+            border = BorderStroke(1.dp, AK1ColorTokens.accentPrimary.copy(alpha = 0.34f))) {
             Column(Modifier.padding(horizontal = 11.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(day.toString(), color = Neon.Cyan, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text("$month $year", color = Neon.Ice, fontSize = 9.sp)
+                Text(day.toString(), color = AK1ColorTokens.accentPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text("$month $year", color = AK1ColorTokens.textSecondary, fontSize = 10.sp)
             }
         }
         }
@@ -254,14 +259,14 @@ private fun WeeklyPulseCard(repo: AppRepository, onClick: () -> Unit) {
         }
     }
     val peak = (counts.maxOrNull() ?: 0).coerceAtLeast(1)
-    AkCard(onClick = onClick, modifier = Modifier.fillMaxWidth(), accent = Neon.Green) {
+    AkCard(onClick = onClick, modifier = Modifier.fillMaxWidth(), accent = AK1ColorTokens.success) {
         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("نبض هفتگی حلقه", style = MaterialTheme.typography.titleMedium)
                     Text("روند حضور ثبت‌شده اعضا", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                 }
-                Text(counts.sum().toString(), color = Neon.Green, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(counts.sum().toString(), color = AK1ColorTokens.success, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             Row(Modifier.fillMaxWidth().height(76.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.Bottom) {
@@ -275,12 +280,12 @@ private fun WeeklyPulseCard(repo: AppRepository, onClick: () -> Unit) {
                             contentAlignment = Alignment.BottomCenter
                         ) {
                             val barBrush = if (day == today) {
-                                Brush.verticalGradient(listOf(Neon.Cyan, Neon.Green))
+                                Brush.verticalGradient(listOf(AK1ColorTokens.accentPrimary, AK1ColorTokens.success))
                             } else {
                                 Brush.verticalGradient(
                                     listOf(
-                                        Neon.Violet.copy(alpha = 0.8f),
-                                        Neon.Cyan.copy(alpha = 0.42f)
+                                        AK1ColorTokens.accentSecondary.copy(alpha = 0.8f),
+                                        AK1ColorTokens.accentPrimary.copy(alpha = 0.42f)
                                     )
                                 )
                             }
@@ -292,7 +297,7 @@ private fun WeeklyPulseCard(repo: AppRepository, onClick: () -> Unit) {
                             )
                         }
                         Text(listOf("ی", "د", "س", "چ", "پ", "ج", "ش")[day.dayOfWeek.value % 7],
-                            color = if (day == today) Neon.Green else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                            color = if (day == today) AK1ColorTokens.success else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                     }
                 }
             }
@@ -373,13 +378,13 @@ private fun QuickLaunchStrip(onSessions: () -> Unit, onCompetition: () -> Unit, 
 
 @Composable
 private fun QuickLaunchItem(title: String, icon: Int, accent: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(modifier.height(76.dp).clickable(onClick = onClick), shape = RoundedCornerShape(18.dp),
-        color = CardSurfaceFill, border = BorderStroke(1.dp, Color(0xFF3A2B55))) {
+    Surface(modifier.height(76.dp).clickable(onClick = onClick), shape = RoundedCornerShape(AK1Shapes.card),
+        color = AK1ColorTokens.surfaceRaised, border = BorderStroke(1.dp, AK1ColorTokens.outline)) {
         Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center) {
             AppIcon(icon, 34.dp)
             Spacer(Modifier.height(4.dp))
-            Text(title, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
+            Text(title, fontSize = 12.sp, color = AK1ColorTokens.textPrimary)
         }
     }
 }
@@ -469,7 +474,7 @@ internal fun WeeklyPulseDetailScreen(repo: AppRepository, padding: PaddingValues
                             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
                                 Box(Modifier.fillMaxWidth().fillMaxHeight((counts[index].toFloat() / peak).coerceAtLeast(0.035f))
                                     .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
-                                    .background(Brush.verticalGradient(listOf(Neon.Cyan, Neon.Green))))
+                                    .background(Brush.verticalGradient(listOf(AK1ColorTokens.accentPrimary, AK1ColorTokens.success))))
                             }
                             Text(listOf("ی", "د", "س", "چ", "پ", "ج", "ش")[day.dayOfWeek.value % 7],
                                 color = if (day == today) Neon.Green else MaterialTheme.colorScheme.onSurfaceVariant,

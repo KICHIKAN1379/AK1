@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CardElevation
@@ -26,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -34,24 +32,28 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
-/** Style 2: neon-gradient button (magenta -> violet -> cyan) with a dual neon glow and glossy top. */
+/**
+ * Primary action: solid theme accent with a restrained surface treatment.
+ * The former multi-colour glow is intentionally removed from the default button.
+ */
 @Composable
 fun Button(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(50),
+    shape: Shape = RoundedCornerShape(AK1Shapes.pill),
     contentPadding: PaddingValues = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
     content: @Composable RowScope.() -> Unit
 ) {
-    val glow = if (enabled) Modifier.shadow(14.dp, shape, ambientColor = Neon.Magenta.copy(alpha = 0.55f), spotColor = Neon.Cyan.copy(alpha = 0.75f)) else Modifier
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
-        targetValue = if (pressed && enabled) 0.97f else 1f,
+        targetValue = if (pressed && enabled) 0.98f else 1f,
         animationSpec = Motion.Press,
         label = "button-press"
     )
+    val accent = MaterialTheme.colorScheme.primary
+    val contentColor = MaterialTheme.colorScheme.onPrimary
     Surface(
         onClick = onClick,
         modifier = modifier
@@ -59,70 +61,75 @@ fun Button(
                 scaleX = pressScale
                 scaleY = pressScale
             }
-            .then(glow),
+            .then(if (enabled) Modifier.shadow(3.dp, shape) else Modifier),
         enabled = enabled,
         shape = shape,
-        color = Color.Transparent,
-        contentColor = if (enabled) Neon.Navy else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        color = if (enabled) accent else MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = if (enabled) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
         interactionSource = interaction
     ) {
-        val fill = if (enabled) LocalButtonBrush.current else Brush.linearGradient(listOf(Color(0x1FFFFFFF), Color(0x1FFFFFFF)))
         Box(
             Modifier
-                .background(if (enabled) MatteFill else Color.Transparent, shape)
-                .then(if (enabled) Modifier.background(fill, shape).alpha(0.94f) else Modifier.background(fill, shape))
-                .then(
-                    if (enabled) Modifier.background(
-                        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.28f), Color.Transparent, Color.Transparent)),
-                        shape
-                    ) else Modifier
-                )
-                .defaultMinSize(minHeight = 42.dp)
+                .defaultMinSize(minHeight = 48.dp)
                 .padding(contentPadding),
             contentAlignment = Alignment.Center
         ) {
             ProvideTextStyle(MaterialTheme.typography.labelLarge) {
-                Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically, content = content)
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = content
+                )
             }
         }
     }
 }
 
-/** Frosted layer: a dark, mostly opaque veil so the background behind cards and buttons reads softly. */
-private val MatteFill: Color = Color(0xEB0A0622)
-
-/** Shared opaque card fill, matching the dark cards in Settings. */
+/**
+ * Legacy fallback constant retained for source compatibility.
+ * New cards resolve their fill from MaterialTheme at composition time.
+ */
+@Deprecated("Use AK1ColorTokens.surface or MaterialTheme.colorScheme.surfaceContainer")
 val CardSurfaceFill: Color = Color(0xF21A102B)
-private val CardSurfaceBorder = BorderStroke(1.dp, Color(0xFF3A2B55))
 
-/** Shared solid dark card used across application screens. */
+private val LegacyCardSurfaceBorder = BorderStroke(1.dp, Color(0xFF3A2B55))
+
+/** Shared theme-aware card matching the dark Settings surface across all four themes. */
 @Composable
 fun Card(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(22.dp),
-    colors: CardColors = CardDefaults.cardColors(containerColor = CardSurfaceFill),
-    elevation: CardElevation = CardDefaults.cardElevation(),
+    shape: Shape = RoundedCornerShape(AK1Shapes.card),
+    colors: CardColors? = null,
+    elevation: CardElevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     border: BorderStroke? = null,
     accent: Color? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val resolvedColors = colors ?: CardDefaults.cardColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer
+    )
+    val resolvedBorder = border ?: BorderStroke(
+        1.dp,
+        (accent ?: MaterialTheme.colorScheme.outlineVariant).copy(alpha = 0.72f)
+    )
     androidx.compose.material3.Card(
-        modifier = modifier.background(CardSurfaceFill, shape),
+        modifier = modifier,
         shape = shape,
-        colors = colors,
+        colors = resolvedColors,
         elevation = elevation,
-        border = border ?: CardSurfaceBorder,
+        border = resolvedBorder,
         content = content
     )
 }
 
+/** Clickable theme-aware card with consistent press feedback and no layout shift. */
 @Composable
 fun Card(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(22.dp),
-    colors: CardColors = CardDefaults.cardColors(containerColor = CardSurfaceFill),
-    elevation: CardElevation = CardDefaults.cardElevation(),
+    shape: Shape = RoundedCornerShape(AK1Shapes.card),
+    colors: CardColors? = null,
+    elevation: CardElevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     border: BorderStroke? = null,
     accent: Color? = null,
     content: @Composable ColumnScope.() -> Unit
@@ -130,22 +137,27 @@ fun Card(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
-        targetValue = if (pressed) 0.97f else 1f,
+        targetValue = if (pressed) 0.98f else 1f,
         animationSpec = Motion.Press,
         label = "card-press"
     )
+    val resolvedColors = colors ?: CardDefaults.cardColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer
+    )
+    val resolvedBorder = border ?: BorderStroke(
+        1.dp,
+        (accent ?: MaterialTheme.colorScheme.outlineVariant).copy(alpha = 0.72f)
+    )
     androidx.compose.material3.Card(
         onClick = onClick,
-        modifier = modifier
-            .graphicsLayer {
-                scaleX = pressScale
-                scaleY = pressScale
-            }
-            .background(CardSurfaceFill, shape),
+        modifier = modifier.graphicsLayer {
+            scaleX = pressScale
+            scaleY = pressScale
+        },
         shape = shape,
-        colors = colors,
+        colors = resolvedColors,
         elevation = elevation,
-        border = border ?: CardSurfaceBorder,
+        border = resolvedBorder,
         interactionSource = interaction,
         content = content
     )
