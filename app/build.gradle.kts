@@ -18,11 +18,12 @@ android {
     namespace = "com.kichikan.ak1"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.kichikan.ak1"
+        // Distinct package ID lets v1.40 install alongside the existing AK1 app.
+        applicationId = "com.kichikan.ak1.v140"
         minSdk = 26
         targetSdk = 36
-        versionCode = 24
-        versionName = "1.30.0"
+        versionCode = 25
+        versionName = "1.40.0"
     }
     signingConfigs {
         if (useAk1Key) {
