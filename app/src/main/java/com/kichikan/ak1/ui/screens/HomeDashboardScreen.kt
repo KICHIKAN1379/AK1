@@ -83,8 +83,9 @@ internal fun HomeDashboardScreen(
     val quickShortcuts = HomeShortcutCatalog.all.filter { HomeShortcutCatalog.isEnabled(prefs, it) }
 
     Column(
-        Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = AK1Spacing.x4, vertical = AK1Spacing.x2),
-        verticalArrangement = Arrangement.spacedBy(AK1Spacing.x3)
+        Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         HomeIdentityHero(
             ringName = data.ring?.ringName ?: "حلقه من",
@@ -94,31 +95,27 @@ internal fun HomeDashboardScreen(
             photo = ringPhoto,
             banner = ringBanner
         )
-        if (!quote.isNullOrBlank()) {
-            AkCard(Modifier.fillMaxWidth(), accent = AK1ColorTokens.accentSecondary) {
-                Text(
-                    "«$quote»",
-                    Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 7.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
         WeeklyPulseCard(repo) { open(Tab.WEEKLY_PULSE) }
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("دسترسی سریع", style = MaterialTheme.typography.titleSmall)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("مسیرهای سریع", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("دسترسی مستقیم به بخش‌های پرکاربرد", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 Spacer(Modifier.weight(1f))
-                Text("${quickShortcuts.size} میانبر", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Surface(shape = RoundedCornerShape(50), color = AK1ColorTokens.accentPrimary.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, AK1ColorTokens.accentPrimary.copy(alpha = 0.25f))) {
+                    Text("${quickShortcuts.size} میانبر", Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.labelSmall, color = AK1ColorTokens.accentPrimary,
+                        fontWeight = FontWeight.SemiBold)
+                }
             }
             quickShortcuts.chunked(2).forEach { rowItems ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     rowItems.forEach { shortcut ->
                         QuickLaunchItem(
-                            shortcut.title,
-                            shortcut.icon,
+                            shortcut.title, shortcut.icon,
                             when (shortcut.section) {
                                 ShortcutSection.GENERAL -> AK1ColorTokens.accentPrimary
                                 ShortcutSection.PROGRESS -> AK1ColorTokens.accentSecondary
@@ -138,8 +135,10 @@ internal fun HomeDashboardScreen(
                 }
             }
             if (quickShortcuts.isEmpty()) {
-                Text("هنوز میانبری انتخاب نشده؛ از تنظیمات › میانبرهای خانه فعالش کن.", style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                AkCard(Modifier.fillMaxWidth()) {
+                    Text("از تنظیمات، میانبرهای موردنیازت را به خانه اضافه کن.", Modifier.padding(14.dp),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
@@ -151,53 +150,66 @@ private fun HomeIdentityHero(
     ringName: String, day: Int, month: String, year: Int,
     photo: androidx.compose.ui.graphics.ImageBitmap?, banner: androidx.compose.ui.graphics.ImageBitmap?
 ) {
-    // Resolve composable theme tokens before entering the non-composable draw scope.
     val accentPrimary = AK1ColorTokens.accentPrimary
     val accentSecondary = AK1ColorTokens.accentSecondary
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(AK1Shapes.hero))) {
+    Box(
+        Modifier.fillMaxWidth().heightIn(min = 142.dp).clip(RoundedCornerShape(AK1Shapes.hero))
+            .background(Brush.linearGradient(listOf(
+                AK1ColorTokens.surfaceHero, AK1ColorTokens.surfaceRaised, AK1ColorTokens.surface
+            )))
+    ) {
         if (banner != null) {
             Image(bitmap = banner, contentDescription = null, modifier = Modifier.matchParentSize(),
-                contentScale = androidx.compose.ui.layout.ContentScale.Crop, alpha = 0.24f)
-        } else {
-            Box(Modifier.matchParentSize().background(Brush.linearGradient(listOf(
-                AK1ColorTokens.surfaceHero, AK1ColorTokens.surface, AK1ColorTokens.surfaceRaised
-            ))))
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop, alpha = 0.22f)
         }
-        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.size(58.dp).drawBehind {
-                drawCircle(
-                    brush = Brush.sweepGradient(listOf(accentPrimary, accentSecondary, accentPrimary)),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5.dp.toPx())
-                )
-                drawCircle(color = accentPrimary.copy(alpha = 0.12f), radius = size.minDimension * 0.62f)
-            },
-            contentAlignment = Alignment.Center
-        ) {
-            Surface(Modifier.size(48.dp), shape = CircleShape, color = AK1ColorTokens.surfaceRaised) {
-                if (photo != null) Image(photo, contentDescription = "نشان حلقه", modifier = Modifier.fillMaxSize())
-                else Box(contentAlignment = Alignment.Center) {
-                    Text("AK1", color = AK1ColorTokens.accentPrimary, fontWeight = FontWeight.ExtraBold)
+        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(
+            Color.Black.copy(alpha = 0.22f), Color.Transparent, accentPrimary.copy(alpha = 0.10f)
+        ))))
+        Box(Modifier.align(Alignment.TopEnd).size(118.dp).offset(x = 28.dp, y = (-34).dp)
+            .background(accentSecondary.copy(alpha = 0.10f), CircleShape))
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(62.dp).drawBehind {
+                    drawCircle(brush = Brush.sweepGradient(listOf(accentPrimary, accentSecondary, accentPrimary)),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx()))
+                    drawCircle(color = accentPrimary.copy(alpha = 0.16f), radius = size.minDimension * 0.62f)
+                }, contentAlignment = Alignment.Center) {
+                    Surface(Modifier.size(52.dp), shape = CircleShape, color = AK1ColorTokens.surfaceRaised) {
+                        if (photo != null) Image(photo, contentDescription = "نشان حلقه", modifier = Modifier.fillMaxSize())
+                        else Box(contentAlignment = Alignment.Center) {
+                            Text("AK1", color = accentPrimary, fontWeight = FontWeight.ExtraBold,
+                                style = MaterialTheme.typography.titleMedium)
+                        }
+                    }
+                }
+                Spacer(Modifier.width(13.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("حلقه تربیتی", color = accentPrimary, style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold)
+                    Text(ringName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("فضای اختصاصی مدیریت و رشد اعضا", style = MaterialTheme.typography.labelSmall,
+                        color = AK1ColorTokens.textSecondary)
+                }
+                Surface(shape = RoundedCornerShape(14.dp), color = AK1ColorTokens.surfaceRaised.copy(alpha = 0.92f),
+                    border = BorderStroke(1.dp, accentPrimary.copy(alpha = 0.34f))) {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text(day.toString(), color = accentPrimary, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("$month $year", color = AK1ColorTokens.textSecondary, fontSize = 9.sp)
+                    }
                 }
             }
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("حلقه تربیتی", color = AK1ColorTokens.accentPrimary, style = MaterialTheme.typography.labelSmall)
-            Text(ringName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        Surface(shape = RoundedCornerShape(16.dp), color = AK1ColorTokens.accentPrimary.copy(alpha = 0.10f),
-            border = BorderStroke(1.dp, AK1ColorTokens.accentPrimary.copy(alpha = 0.34f))) {
-            Column(Modifier.padding(horizontal = 11.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(day.toString(), color = AK1ColorTokens.accentPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text("$month $year", color = AK1ColorTokens.textSecondary, fontSize = 10.sp)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Box(Modifier.size(7.dp).background(AK1ColorTokens.success, CircleShape))
+                Text("حلقه فعال", style = MaterialTheme.typography.labelSmall, color = AK1ColorTokens.textSecondary)
+                Spacer(Modifier.weight(1f))
+                Text("نگاه مربی", style = MaterialTheme.typography.labelSmall,
+                    color = AK1ColorTokens.textSecondary, fontWeight = FontWeight.SemiBold)
             }
-        }
         }
     }
 }
-
 @Composable
 private fun HeroMetricPill(label: String, value: String, tint: Color) {
     Surface(shape = RoundedCornerShape(12.dp), color = Color.White.copy(alpha = 0.07f),
@@ -377,18 +389,30 @@ private fun QuickLaunchStrip(onSessions: () -> Unit, onCompetition: () -> Unit, 
 }
 
 @Composable
-private fun QuickLaunchItem(title: String, icon: Int, accent: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(modifier.height(76.dp).clickable(onClick = onClick), shape = RoundedCornerShape(AK1Shapes.card),
-        color = AK1ColorTokens.surfaceRaised, border = BorderStroke(1.dp, AK1ColorTokens.outline)) {
-        Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center) {
-            AppIcon(icon, 34.dp)
-            Spacer(Modifier.height(4.dp))
-            Text(title, fontSize = 12.sp, color = AK1ColorTokens.textPrimary)
+private fun QuickLaunchItem(
+    title: String, icon: Int, accent: Color, onClick: () -> Unit, modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.height(88.dp).clickable(onClick = onClick),
+        shape = RoundedCornerShape(19.dp),
+        color = AK1ColorTokens.surfaceRaised,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.30f)),
+        shadowElevation = 3.dp
+    ) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 11.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp))
+                .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.22f), accent.copy(alpha = 0.07f)))),
+                contentAlignment = Alignment.Center) {
+                AppIcon(icon, 31.dp)
+            }
+            Text(title, Modifier.weight(1f), fontSize = 12.sp, lineHeight = 17.sp,
+                color = AK1ColorTokens.textPrimary, fontWeight = FontWeight.Bold,
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text("‹", color = accent, fontSize = 23.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
-
 
 @Composable
 internal fun WeeklyPulseDetailScreen(repo: AppRepository, padding: PaddingValues, back: () -> Unit) {
